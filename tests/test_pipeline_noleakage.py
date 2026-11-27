@@ -277,3 +277,42 @@ def test_age_group_threshold_mitigation_on_val_without_leakage() -> None:
         df_test, y_test, test_probs, y_pred_override=mitigated_preds
     )
     assert fairness_mit["age_group"]["max_fpr_gap"] <= 0.05
+
+
+def test_psi_and_temporal_drift_monitoring() -> None:
+    """Verifica el cálculo de PSI y el reporte de monitoreo temporal (Fase 6 CRISP-ML(Q))."""
+    from src.evaluation.monitoring import (
+        classify_psi_status,
+        compute_psi,
+        generate_drift_monitoring_report,
+    )
+
+    rng = np.random.default_rng(SEED)
+    ref = rng.normal(0.0, 1.0, size=1000)
+    cur_stable = rng.normal(0.02, 1.0, size=1000)
+    cur_drifted = rng.normal(1.25, 1.4, size=1000)
+
+    psi_stable = compute_psi(ref, cur_stable, n_bins=10)
+    psi_drift = compute_psi(ref, cur_drifted, n_bins=10)
+
+    assert psi_stable < 0.10
+    assert classify_psi_status(psi_stable) == "ESTABLE"
+    assert psi_drift >= 0.25
+    assert "CRITICO" in classify_psi_status(psi_drift)
+
+    df_test = _make_synthetic_baf_df(n_rows=800, seed=SEED)
+    y_true = df_test["fraud_bool"].to_numpy(dtype=np.int8)
+    y_prob = np.clip(rng.uniform(0.01, 0.40, size=800) + 0.45 * y_true, 0.0, 0.999)
+    y_pred = (y_prob >= 0.35).astype(np.int8)
+
+    report = generate_drift_monitoring_report(
+        X_test=df_test.drop(columns=["fraud_bool"]),
+        y_test=y_true,
+        test_probs=y_prob,
+        y_pred_mitigated=y_pred,
+    )
+    assert "predicted_score_psi" in report
+    assert "feature_psi_ranking" in report
+    assert "monthly_test_evolution" in report
+    assert len(report["temporal_windows_evaluation"]) == 3
+
