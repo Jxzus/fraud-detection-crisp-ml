@@ -27,4 +27,5 @@ streamlit==1.41.1
 
 # Exportación documental y pruebas automatizadas de integridad
 fpdf2==2.8.2
+python-pptx==1.0.2
 pytest==8.3.4
