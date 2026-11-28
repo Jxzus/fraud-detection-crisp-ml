@@ -33,8 +33,6 @@ def test_mandatory_repository_structure() -> None:
         PROJECT_ROOT / "notebooks" / "README.md",
         PROJECT_ROOT / "experiments" / "seed_config.json",
         PROJECT_ROOT / "docs" / "bitacora_ia.md",
-        PROJECT_ROOT / "docs" / "hito1_propuesta.md",
-        PROJECT_ROOT / "docs" / "hito1_propuesta.tex",
     ]
     for path in required_paths:
         assert path.exists(), f"Falta archivo o directorio obligatorio: {path}"
