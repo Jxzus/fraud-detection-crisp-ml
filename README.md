@@ -25,7 +25,7 @@ streamlit run src/app/streamlit_app.py
 
 ---
 
-## Resumen de Resultados Verificados (Hitos 1, 2 y 3 — `seed = 42`)
+## Resumen de Resultados Verificados (Hitos 1 a 4 — `seed = 42`)
 
 | Modelo / Configuración (`n = 100.000`, `Test = 15.000`) | `5-Fold CV AUC-PR` | `Test AUC-PR` | `Test Recall@FPR<=5%` | `Test FPR` | `Test ROC-AUC` | Equidad Etaria (`Delta FPR`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -43,7 +43,7 @@ streamlit run src/app/streamlit_app.py
 fraud-detection-crisp-ml/
 ├── README.md                     # Guía general, resultados verificados y ejecución en 4 comandos
 ├── requirements.txt              # Versiones exactas fijadas (pinned versions)
-├── pytest.ini                    # Configuración de pruebas automatizadas (9/9 en verde)
+├── pytest.ini                    # Configuración de pruebas automatizadas (10/10 en verde)
 ├── data/                         # Datos (BAF NeurIPS 2022, CC BY-NC-SA 4.0, cero PII)
 │   └── README.md                 # Datasheet resumido, esquema y gobernanza
 ├── src/                          # Código modular de producción (cero lógica en notebooks)
@@ -57,14 +57,15 @@ fraud-detection-crisp-ml/
 │   │   ├── pipelines.py          # Baseline (class_weight) e imblearn Pipeline (SMOTE in-fold)
 │   │   └── train.py              # Validación cruzada 5-fold, FLAML CASH, equidad y errores
 │   ├── evaluation/
-│   │   └── metrics.py            # AUC-PR, Recall@FPR<=5% y calibración equitativa en Val
+│   │   ├── metrics.py            # AUC-PR, Recall@FPR<=5% y calibración equitativa en Val
+│   │   └── monitoring.py         # Fase 6 CRISP-ML(Q): índice PSI, deriva temporal y reglas SLA
 │   └── app/
-│       └── streamlit_app.py      # Prototipo interactivo con umbrales equitativos por subgrupo
+│       └── streamlit_app.py      # Dashboard ejecutivo en vivo (4 pestañas y 5 casos reales de Test)
 ├── notebooks/                    # Exclusivo para análisis exploratorio (EDA)
 │   └── 01_eda_baf.ipynb          # EDA ejecutado (desbalance, centinelas, deriva y sesgo)
-├── tests/                        # Pruebas automatizadas de esquema y cero data leakage
+├── tests/                        # Pruebas automatizadas de esquema, cero data leakage y monitoreo PSI
 │   ├── test_scaffolding.py       # Integridad estructural, dtypes y configuración seed=42
-│   └── test_pipeline_noleakage.py# Demostración matemática de aislamiento Train/Val/Test y CV
+│   └── test_pipeline_noleakage.py# Demostración matemática de aislamiento Train/Val/Test, CV y PSI
 ├── experiments/                  # Artefactos JSON verificables, modelos y figuras
 │   ├── seed_config.json          # Criterios predeclarados congelados en el Hito 1
 │   ├── dataset_manifest.json     # Hash SHA-256 verificado de Base.csv
@@ -72,18 +73,17 @@ fraud-detection-crisp-ml/
 │   ├── latest_baseline_results.json # Resultados verificados de la Línea Base (Hito 2)
 │   ├── latest_full_results.json  # Resultados completos SMOTE + FLAML + Equidad (Hito 3)
 │   ├── error_analysis_hito3.json # Auditoría causal de 12 casos reales (6 FP + 6 FN) en Test
+│   ├── drift_monitoring_hito4.json # Reporte Fase 6 de PSI (score PSI=0,0176) y 5 casos en vivo
 │   ├── models/                   # Modelos entrenados serializados (baseline y flaml_best)
-│   └── figures/                  # 9 figuras PNG de EDA (01-05) y evaluación Hito 3 (06-09)
+│   └── figures/                  # 10 figuras PNG de EDA (01-05), Hito 3 (06-09) y PSI Hito 4 (10)
 └── docs/
-    ├── hito1_propuesta.md        # Propuesta formal de 1 página (Hito 1)
-    ├── hito1_propuesta.tex       # Fuente LaTeX de 1 página del Hito 1
-    ├── hito2_avance.md           # Avance de 1 página con métricas reales de Línea Base (Hito 2)
-    ├── hito2_avance.tex          # Fuente LaTeX de 1 página del Hito 2
-    ├── fraud_detection_crisp_ml_hito2.pdf # Entregable compilado de 1 página (Hito 2)
-    ├── hito3_modelado_evaluacion.md  # Informe de 1 página de Modelado, Equidad y Errores (Hito 3)
-    ├── hito3_modelado_evaluacion.tex # Fuente LaTeX de 1 página del Hito 3
-    ├── fraud_detection_crisp_ml_hito3.pdf # Entregable compilado de 1 página (Hito 3)
-    └── bitacora_ia.md            # Bitácora auditable humano-IA y reflexión crítica (media página)
+    ├── hito1_propuesta.md        # Propuesta formal de negocio y criterios de éxito (Hito 1)
+    ├── hito2_avance.md           # Avance de calidad de datos y resultados de Línea Base (Hito 2)
+    ├── hito3_modelado_evaluacion.md  # Informe de Modelado, Equidad y Análisis de Errores (Hito 3)
+    ├── hito4_informe_final_ieee.md   # Informe técnico final consolidado Fases 1 a 6 (Hito 4)
+    ├── presentacion_hito4_sustentacion.pptx # Presentación ejecutiva de 12 diapositivas 16:9 (Hito 4)
+    ├── guia_sustentacion_hito4.md    # Guion minuto a minuto, demo en vivo y preguntas del jurado
+    └── bitacora_ia.md            # Bitácora auditable humano-IA y reflexión crítica
 ```
 
 ---
